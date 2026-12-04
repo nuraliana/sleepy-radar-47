@@ -53,7 +53,7 @@ limit.
 ## Development score
 
 Validated with the kit's reference checker on all 13 practice cases
-(ex1, p01–p12): **13/13 pass, 100/100 dev points, mean DCG 0.730**
-(ex1 1.000, p01 0.469, p02 0.469, p03 0.765, p04 0.701, p05 0.493,
-p06 0.519, p07 0.644, p08 0.761, p09 0.665, p10–p12 1.000). Two full runs
+(ex1, p01–p12): **13/13 pass, 100/100 dev points, mean DCG 0.748**
+(ex1 1.000, p01 0.469, p02 0.469, p03 0.765, p04 0.692, p05 0.494,
+p06 0.531, p07 0.650, p08 0.870, p09 0.785, p10–p12 1.000). Two full runs
 produce byte-identical output.

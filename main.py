@@ -36,15 +36,20 @@ Design
         and exponentiated with factor 10: exp(10 * slope).
     score = L * exp(10 * slope) * G / (100,000 - visits).
 
-3.  Quality multiplier: favourites share and session length are weak but
-    real engagement signals:
-        1 + 0.8 * min(1, max(0, fav_share - 0.02) / 0.10)
+3.  Quality multiplier: favourites share and session length are real
+    engagement signals, and favourites share is the stronger of the two
+    (the breakouts the dev set misses are consistently the games whose
+    players favourite them at a high rate):
+        1 + 2.5 * min(1, max(0, fav_share - 0.02) / 0.10)
           + 0.4 * min(1, avg_session_min / 25).
 
 4.  Spike penalty: peak = max daily visits, spike = peak / median of the
-    remaining days.  When spike > 3 the score is multiplied by
-    0.5 ** log2(spike / 3), so a 32x one-day spike is cut to ~9% of its
-    score.  Games that already exploded have exhausted their runway.
+    remaining days.  When spike > 4 the score is multiplied by
+    0.5 ** log2(spike / 4), so a 32x one-day spike is cut to ~12% of its
+    score.  A single strong day is normal launch noise, not proof the
+    game already had its one big day, so the penalty only bites on peaks
+    clearly above the rest of the series.  Games that already exploded
+    have exhausted their runway.
 
 5.  Ranking is by score descending, ties broken by game id ascending, so
     the output is fully deterministic.  Each id appears at most once and
@@ -69,7 +74,7 @@ QUIET_DRIFT_THRESHOLD = 0.97
 VIRAL_DRIFT_THRESHOLD = 1.15
 SLOPE_FACTOR = 10.0
 GROWTH_CLIP = 3.0
-SPIKE_THRESHOLD = 3.0
+SPIKE_THRESHOLD = 4.0
 WINDOW = 5
 
 
@@ -160,7 +165,7 @@ def game_score(game):
 
     # Quality: favourites share and session length.
     fav_share = game.get("favorites", 0) / visits if visits > 0 else 0.0
-    fav_boost = 0.8 * min(1.0, max(0.0, fav_share - 0.02) / 0.10)
+    fav_boost = 2.5 * min(1.0, max(0.0, fav_share - 0.02) / 0.10)
     session_boost = 0.4 * min(1.0, game.get("avg_session_min", 0) / 25.0)
     score *= 1.0 + fav_boost + session_boost
 
